@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>My Shop</title>
+    <style>
+        /* ── Reset & base ───────────────────────── */
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f4f4;
+            padding: 30px;
+            color: #333;
+        }
+        h1 { font-size: 1.8rem; }
+        h2 { font-size: 1.2rem; margin-bottom: 12px; color: #555; }
+
+        /* ── Top bar ─────────────────────────────── */
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+        .user-info { font-size: 0.9rem; color: #555; display: flex; align-items: center; gap: 10px; }
+        .btn-open-login { background: #2196F3; color: white; padding: 7px 16px; border-radius: 4px; border: none; cursor: pointer; font-size: 0.9rem; }
+        .btn-open-login:hover { background: #1976D2; }
+        .btn-logout { background: #f44336; color: white; padding: 7px 16px; border-radius: 4px; border: none; cursor: pointer; font-size: 0.9rem; }
+        .btn-logout:hover { background: #d32f2f; }
+
+        /* ── Layout: two columns ────────────────── */
+        .layout {
+            display: flex;
+            gap: 30px;
+            align-items: flex-start;
+        }
+        .panel {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+            flex: 1;
+        }
+
+        /* ── Tables ─────────────────────────────── */
+        table { width: 100%; border-collapse: collapse; }
+        th { text-align: left; padding: 8px 10px; background: #f0f0f0; font-size: 0.85rem; }
+        td { padding: 8px 10px; border-top: 1px solid #eee; font-size: 0.9rem; }
+        tr:hover td { background: #fafafa; }
+
+        /* ── Buttons ─────────────────────────────── */
+        button {
+            cursor: pointer;
+            border: none;
+            border-radius: 4px;
+            padding: 5px 12px;
+            font-size: 0.85rem;
+        }
+        .btn-add    { background: #4CAF50; color: white; }
+        .btn-add:hover { background: #45a049; }
+        .btn-confirm {
+            margin-top: 16px;
+            width: 100%;
+            padding: 10px;
+            background: #2196F3;
+            color: white;
+            font-size: 1rem;
+            border-radius: 6px;
+        }
+        .btn-confirm:hover { background: #1976D2; }
+        .btn-confirm:disabled { background: #aaa; cursor: not-allowed; }
+
+        /* ── Quantity input ──────────────────────── */
+        input[type=number] {
+            width: 50px;
+            padding: 4px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            text-align: center;
+        }
+
+        /* ── Total line ──────────────────────────── */
+        .total {
+            margin-top: 14px;
+            font-weight: bold;
+            font-size: 1rem;
+            text-align: right;
+        }
+
+        /* ── Status message ──────────────────────── */
+        #message {
+            margin-bottom: 16px;
+            padding: 10px 14px;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            display: none;
+        }
+        #message.success { background: #e8f5e9; color: #2e7d32; border: 1px solid #a5d6a7; }
+        #message.error   { background: #ffebee; color: #c62828; border: 1px solid #ef9a9a; }
+
+        /* ── Badge for out-of-stock ──────────────── */
+        .badge-out {
+            font-size: 0.75rem;
+            background: #ffcdd2;
+            color: #b71c1c;
+            padding: 2px 6px;
+            border-radius: 10px;
+        }
+
+        /* ── Remove button ────────────────────────── */
+        .btn-remove {
+            background: none;
+            border: none;
+            color: #c62828;
+            font-size: 1.1rem;
+            cursor: pointer;
+            padding: 2px 6px;
+            line-height: 1;
+        }
+        .btn-remove:hover { color: #b71c1c; }
+
+        /* ── Admin panel ─────────────────────────── */
+        .admin-panel {
+            background: #fff8e1;
+            border: 1px solid #ffe082;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 24px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+        }
+        .admin-panel h2 { color: #e65100; margin-bottom: 14px; }
+        .admin-form {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: flex-end;
+        }
+        .admin-form label { font-size: 0.8rem; color: #555; display: block; margin-bottom: 3px; }
+        .admin-form input {
+            width: 140px;
+            padding: 7px 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-size: 0.9rem;
+        }
+        .btn-add-product {
+            background: #e65100;
+            color: white;
+            padding: 8px 18px;
+            border-radius: 4px;
+            font-size: 0.9rem;
+            border: none;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .btn-add-product:hover { background: #bf360c; }
+
+        /* ── Login modal ─────────────────────────── */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.45);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-box {
+            background: white;
+            border-radius: 10px;
+            padding: 32px 36px;
+            width: 360px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.2);
+        }
+        .modal-box h2 { margin-bottom: 20px; font-size: 1.3rem; color: #333; }
+        .modal-box label { display: block; font-size: 0.85rem; color: #555; margin-bottom: 4px; margin-top: 14px; }
+        .modal-box input {
+            width: 100%;
+            padding: 9px 12px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-size: 0.95rem;
+        }
+        .modal-box input:focus { outline: none; border-color: #2196F3; }
+        .modal-error { color: #c62828; font-size: 0.85rem; margin-top: 10px; display: none; }
+        .modal-actions { display: flex; gap: 10px; margin-top: 20px; }
+        .btn-modal-login {
+            flex: 1; padding: 10px; background: #2196F3; color: white;
+            border: none; border-radius: 5px; font-size: 1rem; cursor: pointer;
+        }
+        .btn-modal-login:hover { background: #1976D2; }
+        .btn-modal-cancel {
+            padding: 10px 16px; background: #eee; color: #555;
+            border: none; border-radius: 5px; font-size: 0.9rem; cursor: pointer;
+        }
+        .btn-modal-cancel:hover { background: #ddd; }
+    </style>
+</head>
+<body>
+
+<!-- Top bar: title + login/logout -->
+<div class="top-bar">
+    <h1>🛒 My Shop</h1>
+    <div class="user-info">
+        <span id="auth-status">Not logged in</span>
+        <button class="btn-open-login" id="btn-open-login" onclick="openLoginModal()">Login</button>
+        <button class="btn-logout" id="btn-logout" style="display:none;" onclick="logout()">Logout</button>
+    </div>
+</div>
+
+<!-- Status message (success / error) -->
+<div id="message"></div>
+
+<!-- Admin: Add Product panel (shown only to ADMIN) -->
+<div class="admin-panel" id="admin-panel" style="display:none;">
+    <h2>&#9881; Add New Product</h2>
+    <div class="admin-form">
+        <div>
+            <label for="ap-name">Name</label>
+            <input type="text" id="ap-name" placeholder="Product name">
+        </div>
+        <div>
+            <label for="ap-buy">Buy Price (€)</label>
+            <input type="number" id="ap-buy" placeholder="0.00" min="0" step="0.01">
+        </div>
+        <div>
+            <label for="ap-sell">Sell Price (€)</label>
+            <input type="number" id="ap-sell" placeholder="0.00" min="0" step="0.01">
+        </div>
+        <div>
+            <label for="ap-qty">Quantity</label>
+            <input type="number" id="ap-qty" placeholder="0" min="0">
+        </div>
+        <button class="btn-add-product" onclick="addProduct()">Add Product</button>
+    </div>
+</div>
+
+<div class="layout">
+
+    <!-- LEFT: Products list -->
+    <div class="panel">
+        <h2>Products</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Price</th>
+                    <th>Stock</th>
+                    <th>Qty</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody id="products-body">
+                <tr><td colspan="5">Loading...</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- RIGHT: Basket -->
+    <div class="panel">
+        <h2>Basket</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Product</th>
+                    <th>Qty</th>
+                    <th>Unit Price</th>
+                    <th>Subtotal</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody id="basket-body">
+                <tr><td colspan="5" style="color:#aaa;">Basket is empty</td></tr>
+            </tbody>
+        </table>
+        <div class="total" id="basket-total">Total: €0.00</div>
+        <button class="btn-confirm" id="btn-confirm" onclick="confirmBasket()" disabled>
+            Confirm Order
+        </button>
+    </div>
+
+</div>
+
+<!-- Login modal -->
+<div class="modal-overlay" id="login-modal" style="display:none;">
+    <div class="modal-box">
+        <h2>🔐 Login to continue</h2>
+        <label for="modal-email">Email</label>
+        <input type="email" id="modal-email" placeholder="you@example.com" autocomplete="username">
+        <label for="modal-password">Password</label>
+        <input type="password" id="modal-password" placeholder="Password" autocomplete="current-password"
+               onkeydown="if(event.key==='Enter') submitLogin()">
+        <div class="modal-error" id="modal-error"></div>
+        <div class="modal-actions">
+            <button class="btn-modal-login" onclick="submitLogin()">Login</button>
+            <button class="btn-modal-cancel" onclick="closeLoginModal()">Cancel</button>
+        </div>
+    </div>
+</div>
+
+<!-- Load the JavaScript file -->
+<script src="app.js?v=4"></script>
+
+</body>
+</html>
